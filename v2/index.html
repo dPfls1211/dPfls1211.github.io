@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>문예린의 게임칩 보관함</title>
+<meta name="description" content="Unity 개발자 문예린의 게임과 실무 프로젝트를 게임칩으로 모아 둔 포트폴리오">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+  /* ---------- 토큰: 휴대용 게임기 본체·화면·카트리지 단자 ---------- */
+  :root{
+    --bezel:#3a3c4c;      /* 페이지 바탕: 화면 테두리 슬레이트 */
+    --bezel-deep:#2c2e3b;
+    --shell:#d9d6ce;      /* 패널: 본체 플라스틱 */
+    --shell-hi:#e8e6e0;
+    --groove:#bdb9af;     /* 패널 안 구분선 */
+    --ink:#262a52;        /* 본문: 본체 인쇄 네이비 */
+    --muted:#5c5e73;
+    --berry:#9c2b5b;      /* A·B 버튼 */
+    --berry-deep:#781f45;
+    --gold:#d1ab52;       /* 카트리지 단자 */
+    --gold-deep:#8f6f27;
+    --lcd-0:#0f380f; --lcd-1:#306230; --lcd-2:#8bac0f; --lcd-3:#9bbc0f;
+    /* 갈무리는 픽셀 글꼴이라 기준 크기의 정수배에서만 또렷하다.
+       G14=15px(본문), G11=12px(작은 글씨, 굵기 700 있음), G9=10px, G7=8px.
+       크기는 8·10·12·15·24·30·36·45·60·75·90·105 중에서만 쓴다. */
+    --g14:"Galmuri14","Galmuri11",monospace;
+    --g11:"Galmuri11",monospace;
+    --g9:"Galmuri9","Galmuri11",monospace;
+    --g7:"Galmuri7","Galmuri9",monospace;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{
+    font-family:var(--g14);font-size:15px;line-height:1.8;
+    font-synthesis:none;   /* 없는 굵기를 흉내 내 번지지 않게 */
+    color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;
+    background:
+      radial-gradient(1200px 600px at 50% -10%,#474a5d 0%,transparent 70%),
+      var(--bezel);
+    min-height:100vh;
+  }
+  b,strong{font-weight:400}
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .g12{font-family:var(--g11);font-size:12px}
+  .g12b{font-family:var(--g11);font-size:12px;font-weight:700}
+
+  /* ---------- 상단 바 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(44,46,59,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .topbar-in{max-width:1120px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;gap:24px}
+  .me{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f1f0ec;flex-shrink:0;line-height:1.3}
+  .me img{width:36px;height:36px;border-radius:9px;border:2px solid var(--shell);image-rendering:pixelated;object-fit:cover;background:var(--shell)}
+  .me b{display:block}
+  .me small{display:block;font-family:var(--g9);font-size:10px;color:#a9abbc}
+  .nav{display:flex;gap:4px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{
+    text-decoration:none;color:#b9bbca;padding:8px 12px;white-space:nowrap;
+    border-bottom:2px solid transparent;
+  }
+  .nav a:hover{color:#fff}
+  .nav a.on{color:#fff;border-bottom-color:var(--berry)}
+  .mail-btn{
+    flex-shrink:0;text-decoration:none;font-family:var(--g11);font-size:12px;font-weight:700;
+    background:var(--shell);color:var(--ink);padding:8px 14px;border-radius:999px;
+    box-shadow:0 2px 0 #9e9a90;
+  }
+  .mail-btn:hover{background:var(--shell-hi)}
+
+  /* ---------- 본체 패널 + 카트리지 단자 연결 ---------- */
+  main{padding:40px 20px 24px}
+  .panel{
+    position:relative;max-width:1040px;margin:0 auto;
+    background:var(--shell);
+    border-radius:12px 12px 72px 12px;   /* 오른쪽 아래만 크게: 휴대용 게임기 실루엣 */
+    padding:clamp(26px,5vw,60px);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.65),
+      inset 0 -4px 0 rgba(0,0,0,.07),
+      0 18px 40px rgba(0,0,0,.35);
+  }
+  /* 본체 윗면 홈 두 줄 */
+  .panel::before{
+    content:"";position:absolute;left:12px;right:12px;top:12px;height:5px;
+    border-top:1px solid rgba(0,0,0,.08);border-bottom:1px solid rgba(255,255,255,.55);
+  }
+  .link{position:relative;max-width:1040px;height:64px;margin:0 auto}
+  .link .slot{
+    position:absolute;left:50%;transform:translateX(-50%);top:30px;
+    width:min(46%,420px);height:20px;border-radius:5px;
+    background:var(--bezel-deep);box-shadow:inset 0 3px 6px rgba(0,0,0,.6);
+  }
+  .link .pins{
+    position:absolute;left:50%;transform:translateX(-50%);top:-6px;
+    width:min(38%,340px);height:46px;border-radius:0 0 4px 4px;
+    background:
+      repeating-linear-gradient(90deg,var(--gold) 0 9px,var(--gold-deep) 9px 10px,transparent 10px 17px),
+      #4a4c5c;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);
+    -webkit-mask:linear-gradient(#000 0 80%,rgba(0,0,0,.25) 100%);mask:linear-gradient(#000 0 80%,rgba(0,0,0,.25) 100%);
+  }
+
+  .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding-bottom:18px;border-bottom:2px solid var(--groove);margin-bottom:28px}
+  .ph .no{font-family:var(--g11);font-size:12px;color:var(--muted);display:block;margin-bottom:10px}
+  .ph h2{font-family:var(--g11);font-weight:700;font-size:36px;line-height:1.2}
+  .ph p{color:var(--muted);max-width:30em}
+  .pf{display:flex;justify-content:space-between;gap:12px;margin-top:44px;padding-top:14px;border-top:2px solid var(--groove);font-family:var(--g11);font-size:12px;color:var(--muted)}
+
+  /* ---------- 히어로 ---------- */
+  .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+  .hero .lead{font-family:var(--g11);font-size:12px;font-weight:700;color:var(--berry);margin-bottom:14px}
+  .hero h1{font-family:var(--g14);font-weight:400;font-size:105px;line-height:1}
+  .hero .en{font-family:var(--g11);font-size:24px;color:var(--muted);margin:14px 0 24px;letter-spacing:2px;line-height:1.2}
+  .hero .intro{max-width:29em;margin-bottom:28px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:34px}
+  .btn-a{
+    display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+    background:var(--berry);color:#fff;
+    padding:10px 22px 10px 10px;border-radius:999px;box-shadow:0 4px 0 var(--berry-deep);
+  }
+  .btn-a i{font-style:normal;font-family:var(--g11);font-weight:700;font-size:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+  .btn-a:hover{transform:translateY(1px);box-shadow:0 3px 0 var(--berry-deep)}
+  .btn-a:active{transform:translateY(4px);box-shadow:none}
+  .btn-s{text-decoration:none;padding:8px 16px;border-radius:999px;border:2px solid var(--groove);background:var(--shell-hi)}
+  .btn-s:hover{border-color:var(--ink)}
+  .facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 32px;padding-top:20px;border-top:2px dashed var(--groove)}
+  .facts dt{font-family:var(--g11);font-size:12px;color:var(--muted)}
+
+  /* 휴대용 게임기 그림 */
+  .console{position:relative;width:min(100%,264px);margin:70px auto 10px;justify-self:center}
+  .console-cart{
+    position:absolute;left:50%;top:-64px;transform:translateX(-50%);
+    width:68%;height:96px;border-radius:6px 6px 0 0;background:#2c2b31;padding:10px 12px 0;
+  }
+  .console-cart::before{content:"";position:absolute;left:10px;right:10px;top:4px;height:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 2px,transparent 2px 6px)}
+  .console-cart .lbl{margin-top:10px;height:44px;border-radius:3px 3px 0 0;background:url(thumb/anchidang.jpg) center/cover;box-shadow:inset 0 0 0 2px #e9e6dd}
+  .console-body{
+    position:relative;z-index:1;background:var(--shell-hi);border-radius:12px 12px 58px 12px;padding:16px 16px 22px;
+    box-shadow:inset 0 2px 0 #fff,inset 0 -5px 0 rgba(0,0,0,.08),0 16px 26px rgba(0,0,0,.28);
+  }
+  .bezel{background:#5c5e72;border-radius:8px 8px 30px 8px;padding:14px 22px 8px;position:relative}
+  .bezel .led{position:absolute;left:8px;top:44%;width:7px;height:7px;border-radius:50%;background:#3d1c26}
+  .bezel .led.on{background:#e8364f;box-shadow:0 0 8px #e8364f}
+  .bezel small{display:block;text-align:center;font-family:var(--g7);font-size:8px;color:#c4c5d4;margin-top:6px;letter-spacing:1px;line-height:1.5}
+  .screen{position:relative;aspect-ratio:10/9;background:#7d8a52;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(15,56,15,.25)}
+  .screen.lit{background:var(--lcd-3);transition:background .4s}
+  .boot{position:absolute;left:0;right:0;top:-18%;text-align:center;font-family:var(--g11);font-weight:700;font-size:24px;line-height:1.2;color:var(--lcd-0)}
+  .screen-face{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:10px 8px 8px;opacity:0}
+  .screen-face img{height:100%;max-height:118px;width:auto;image-rendering:pixelated;filter:grayscale(1) contrast(1.35) brightness(1.05);mix-blend-mode:multiply}
+  .screen-face span{font-family:var(--g9);font-size:10px;line-height:1.4;color:var(--lcd-0)}
+  .pad{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-top:22px;padding:0 4px}
+  .dpad{position:relative;width:70px;height:70px}
+  .dpad::before,.dpad::after{content:"";position:absolute;background:#2f2f38;border-radius:4px}
+  .dpad::before{left:24px;top:0;width:22px;height:70px}
+  .dpad::after{top:24px;left:0;width:70px;height:22px}
+  .ab{display:flex;gap:12px;justify-self:end;transform:rotate(-24deg)}
+  .ab a{width:34px;height:34px;border-radius:50%;background:var(--berry);box-shadow:0 3px 0 var(--berry-deep);display:grid;place-items:center;text-decoration:none;color:#f3d6e2;font-family:var(--g11);font-weight:700;font-size:12px}
+  .ab a:active{transform:translateY(3px);box-shadow:none}
+  .sys{display:flex;justify-content:center;gap:18px;margin-top:20px;transform:translateX(-10px)}
+  .sys a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-family:var(--g7);font-size:8px;line-height:1.5;color:var(--muted)}
+  .sys a::before{content:"";width:36px;height:9px;border-radius:9px;background:#8d8b96;transform:rotate(-24deg)}
+  .grille{position:absolute;right:16px;bottom:16px;width:52px;height:40px;background:repeating-linear-gradient(-62deg,transparent 0 6px,rgba(0,0,0,.16) 6px 9px);border-radius:0 0 30px 0}
+
+  /* ---------- 게임칩 선반 ---------- */
+  .tools{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+  .chips{display:flex;gap:6px}
+  .chips button{border:2px solid var(--groove);background:transparent;border-radius:999px;padding:5px 14px;font-family:var(--g11);font-size:12px;font-weight:700;color:var(--muted)}
+  .chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .search{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--groove);padding:4px 2px;min-width:240px}
+  .search input{border:0;background:transparent;width:100%}
+  .search input:focus{outline:none}
+  .search:focus-within{border-color:var(--ink)}
+  .shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:48px 26px;list-style:none}
+  .shelf li{display:flex;flex-direction:column}
+  .stand{position:relative;padding:0 6px 16px}
+  /* 선반 받침: 칸 사이 간격까지 이어서 한 줄 선반처럼 */
+  .stand::after{
+    content:"";position:absolute;left:-13px;right:-13px;bottom:0;height:14px;
+    background:linear-gradient(#a9a59b,#8f8b81);border-radius:2px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 6px 10px rgba(0,0,0,.12);
+  }
+  .cart{
+    position:relative;display:block;width:100%;border:0;text-align:left;
+    background:var(--c,#b9b6ae);border-radius:6px 6px 20px 6px;padding:26px 10px 12px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.18);
+    transition:transform .18s ease;
+  }
+  .cart::before{content:"";position:absolute;left:10px;right:52px;top:9px;height:9px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 2px,transparent 2px 6px)}
+  .cart:hover,.cart:focus-visible{transform:translateY(-10px)}
+  .cart.inserting{transform:translateY(12px);transition:transform .16s ease-in}
+  .cart .label{display:flex;flex-direction:column;background:#f1eee6;border-radius:3px 3px 10px 3px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .cart .label img{aspect-ratio:4/3;width:100%;object-fit:cover}
+  .cart .label b{font-family:var(--g11);font-weight:700;font-size:12px;line-height:18px;padding:8px 9px 2px;min-height:46px}
+  .cart .label small{font-family:var(--g9);font-size:10px;line-height:1.4;color:var(--muted);padding:0 9px 8px}
+  .cart .no{position:absolute;right:11px;top:6px;font-family:var(--g9);font-size:10px;line-height:1.4;color:rgba(255,255,255,.85)}
+  .cart.light .no{color:rgba(0,0,0,.55)}
+  .cart-info{padding-top:14px;font-family:var(--g11);font-size:12px;line-height:1.75}
+  .cart-info .when{color:var(--muted)}
+  .cart-info p{margin:6px 0 10px}
+  .badges{display:flex;flex-wrap:wrap;gap:5px}
+  .badges span{font-family:var(--g11);font-size:12px;line-height:1.6;border:1px solid var(--groove);padding:0 7px;border-radius:4px;background:var(--shell-hi)}
+  .badges .live{border-color:var(--berry);color:var(--berry);font-weight:700}
+  .empty{grid-column:1/-1;color:var(--muted);padding:30px 0}
+
+  /* ---------- 플레이 기록 ---------- */
+  .log{list-style:none;max-width:760px}
+  .log li{padding:26px 0;border-bottom:2px solid var(--groove)}
+  .log li:first-child{padding-top:0}
+  .log li:last-child{border-bottom:0;padding-bottom:0}
+  .log .who{display:flex;align-items:center;gap:10px;margin-bottom:12px;line-height:1.4}
+  .log .who img{width:34px;height:34px;border-radius:8px;object-fit:cover;image-rendering:pixelated;border:2px solid var(--shell-hi)}
+  .log .who b{display:block}
+  .log .who time{font-family:var(--g11);font-size:12px;color:var(--muted)}
+  .log .kind{margin-left:auto;font-family:var(--g11);font-size:12px;color:var(--muted);border-bottom:2px solid var(--groove)}
+  .log h3{font-family:var(--g11);font-weight:700;font-size:24px;line-height:1.5;margin-bottom:6px}
+  .log p{color:#3c3f63}
+  .refs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .ref{display:flex;align-items:center;gap:10px;border:0;background:var(--shell-hi);border-radius:6px 6px 14px 6px;padding:7px 14px 7px 7px;font-family:var(--g11);font-weight:700;font-size:12px;box-shadow:0 2px 0 var(--groove);text-decoration:none}
+  .ref img{width:46px;height:34px;object-fit:cover;border-radius:3px}
+  .ref:hover{background:#f3f1ec}
+
+  /* ---------- 공략집 / 스킬 접이식 행 ---------- */
+  .tips{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  details.row{border-bottom:2px solid var(--groove)}
+  details.row summary{list-style:none;display:grid;grid-template-columns:44px 1fr 24px;align-items:center;gap:12px;padding:20px 0;cursor:pointer;line-height:1.6}
+  details.row summary::-webkit-details-marker{display:none}
+  details.row summary .n{font-family:var(--g11);font-size:24px;line-height:1;color:var(--muted)}
+  details.row summary b{display:block}
+  details.row summary small{display:block;font-family:var(--g11);font-size:12px;color:var(--muted);margin-top:2px}
+  details.row summary .pm{font-family:var(--g11);font-weight:700;font-size:24px;line-height:1;color:var(--muted);text-align:center;transition:transform .2s}
+  details.row[open] summary .pm{transform:rotate(45deg);color:var(--berry)}
+  details.row .body{padding:0 0 22px 56px;color:#3c3f63}
+  details.row .body .ref{margin-top:12px}
+
+  .skills-head{display:grid;grid-template-columns:1.1fr 1fr 150px 24px;gap:12px;font-family:var(--g11);font-size:12px;color:var(--muted);padding:0 0 10px;border-bottom:2px solid var(--groove)}
+  details.skill summary{grid-template-columns:1.1fr 1fr 150px 24px;padding:16px 0}
+  details.skill summary b{font-family:var(--g11);font-weight:700;font-size:24px;line-height:1.3}
+  details.skill summary .cat{font-family:var(--g11);font-size:12px;color:var(--muted)}
+  .gauge{display:flex;gap:2px;align-items:center}
+  .gauge i{flex:1;height:12px;background:#c4c6a6;border-radius:1px}
+  .gauge i.f{background:var(--lcd-1)}
+  .gauge-txt{font-family:var(--g9);font-size:10px;line-height:1.4;color:var(--muted);margin-top:4px;display:block}
+  details.skill .body{padding:0 0 20px}
+  .used{list-style:none;display:grid;gap:6px;margin-top:10px}
+  .used li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--shell-hi);border-radius:6px;padding:9px 12px;line-height:1.6}
+  .used li small{display:block;font-family:var(--g11);font-size:12px;color:var(--muted)}
+  .used button,.used a{flex-shrink:0;border:2px solid var(--groove);background:transparent;border-radius:999px;padding:2px 12px;font-family:var(--g11);font-size:12px;font-weight:700;text-decoration:none}
+  .used button:hover,.used a:hover{border-color:var(--ink)}
+  .others{margin-top:18px;font-family:var(--g11);font-size:12px;color:var(--muted)}
+
+  /* ---------- 연구·수상 ---------- */
+  .papers{list-style:none}
+  .papers li{display:grid;grid-template-columns:1fr auto;gap:6px 20px;padding:18px 0;border-bottom:2px solid var(--groove);align-items:center}
+  .papers .t{line-height:1.6}
+  .papers .m{font-family:var(--g11);font-size:12px;color:var(--muted);grid-column:1}
+  .papers .m .star{color:var(--berry);font-weight:700}
+  .papers a{grid-row:1/3;grid-column:2;text-decoration:none;font-family:var(--g11);font-size:12px;font-weight:700;border:2px solid var(--groove);border-radius:999px;padding:4px 12px;white-space:nowrap}
+  .papers a:hover{border-color:var(--ink)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:42px}
+  .two h3{font-family:var(--g11);font-weight:700;font-size:24px;line-height:1.4;margin-bottom:10px}
+  .plain{list-style:none}
+  .plain li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed var(--groove);line-height:1.6}
+  .plain time{font-family:var(--g11);font-size:12px;color:var(--muted);white-space:nowrap}
+
+  /* ---------- 끝 화면 ---------- */
+  .ending{text-align:center}
+  .ending .q{font-family:var(--g14);font-size:60px;line-height:1.1}
+  .ending p{color:var(--muted);margin:14px 0 26px}
+  .ending .cta{justify-content:center;margin-bottom:0}
+  .credit{max-width:1040px;margin:26px auto 40px;padding:0 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--g11);font-size:12px;color:#a3a5b6}
+  .credit a{color:#d4d5e0}
+
+  /* ---------- 상세 창: 게임칩 설명서 ---------- */
+  dialog.manual{
+    border:0;padding:0;margin:auto;width:min(780px,94vw);max-height:88vh;
+    background:var(--shell-hi);color:var(--ink);border-radius:12px 12px 48px 12px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5);
+  }
+  dialog.manual::backdrop{background:rgba(24,25,34,.72)}
+  dialog.manual[open]{animation:insert .32s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes insert{from{transform:translateY(-28px);opacity:0}to{transform:none;opacity:1}}
+  .m-scroll{max-height:88vh;overflow-y:auto;padding:clamp(22px,4vw,40px)}
+  /* 설명서 스크롤바: 픽셀 점선 레일 위를 닫기 버튼 테두리색 알약 손잡이가 움직임 */
+  .m-scroll::-webkit-scrollbar{width:18px}
+  .m-scroll::-webkit-scrollbar-button{display:none;height:0}
+  .m-scroll::-webkit-scrollbar-track{
+    margin:58px 0 46px;   /* 닫기 버튼 아래부터, 둥근 모서리 안쪽까지만 */
+    /* 레일 점선은 손잡이(--groove)보다 한 단계 밝게 해서 서로 섞이지 않게 */
+    background:repeating-linear-gradient(180deg,#d2cfc7 0 4px,transparent 4px 9px) center/4px 100% no-repeat;
+  }
+  .m-scroll::-webkit-scrollbar-thumb{
+    min-height:48px;border-radius:999px;
+    border:4px solid transparent;background-clip:padding-box;
+    background-color:var(--groove);
+    /* 가운데 미끄럼 방지 홈 세 줄 */
+    background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.7) 0 2px,transparent 2px 5px);
+    background-size:6px 13px;background-position:center;background-repeat:no-repeat;
+    box-shadow:inset 0 -3px 0 #a5a197;
+  }
+  /* 닫기 버튼처럼 마우스를 올리면 남색 */
+  .m-scroll::-webkit-scrollbar-thumb:hover{background-color:var(--ink);box-shadow:inset 0 -3px 0 #181b38}
+  .m-scroll::-webkit-scrollbar-thumb:active{background-color:#181b38;box-shadow:none}
+  /* ::-webkit-scrollbar를 모르는 브라우저(파이어폭스)만 표준 속성으로 색을 맞춤.
+     크롬에서 표준 속성을 같이 쓰면 위 모양이 무시되므로 분리한다. */
+  @supports not selector(::-webkit-scrollbar){
+    .m-scroll{scrollbar-width:thin;scrollbar-color:var(--groove) transparent}
+  }
+  .m-close{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;border:2px solid var(--groove);background:var(--shell);z-index:2}
+  /* X는 글꼴 글자 대신 막대 두 개로 그려 원의 정중앙에 고정 */
+  .m-close::before,.m-close::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:3px;border-radius:1px;background:var(--ink);transform:translate(-50%,-50%) rotate(45deg)}
+  .m-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .m-close:hover{border-color:var(--ink)}
+  .m-close:hover::before,.m-close:hover::after{background:var(--berry)}
+  .m-top{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start;margin-bottom:26px;padding-right:40px}
+  .m-cart{border-radius:6px 6px 16px 6px;padding:12px 9px 9px;background:var(--c)}
+  .m-cart img{border-radius:3px;aspect-ratio:4/3;object-fit:cover;width:100%}
+  .m-top h3{font-family:var(--g11);font-weight:700;font-size:36px;line-height:1.2;margin:8px 0 10px}
+  .m-top .meta{font-family:var(--g11);font-size:12px;line-height:1.75;color:var(--muted)}
+  .m-top .go{display:inline-block;margin-top:14px;text-decoration:none;font-family:var(--g11);font-weight:700;font-size:12px;background:var(--berry);color:#fff;border-radius:999px;padding:8px 16px;box-shadow:0 3px 0 var(--berry-deep)}
+  .m-sec h4{font-family:var(--g11);font-weight:700;font-size:12px;color:var(--berry);margin:24px 0 8px}
+  .m-sec ul{padding-left:20px}
+  .m-sec li{margin-bottom:6px}
+  .m-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:24px}
+  .m-shots img{border-radius:6px;border:2px solid var(--groove);width:100%}
+
+  /* ---------- 반응형 (글자 크기도 정수배 단계로만 내림) ---------- */
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .hero h1{font-size:90px}
+    .console{margin-top:90px}
+    .shelf{grid-template-columns:repeat(3,1fr)}
+    .tips,.two{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .topbar-in{gap:12px;padding:0 14px}
+    .me small,.mail-btn{display:none}
+    .nav{margin:0}
+    .nav a{padding:8px 7px;font-family:var(--g11);font-size:12px}
+    main{padding:24px 12px 16px}
+    .panel{border-radius:10px 10px 44px 10px}
+    .link{height:52px}
+    .hero h1{font-size:75px}
+    .ph h2{font-size:24px}
+    .log h3{font-family:var(--g14);font-weight:400;font-size:15px}
+    .ending .q{font-size:45px}
+    .m-top h3{font-size:24px}
+    .shelf{grid-template-columns:repeat(2,1fr);gap:40px 18px}
+    .stand::after{left:-9px;right:-9px}
+    .facts{grid-template-columns:1fr 1fr}
+    .skills-head{display:none}
+    details.skill summary{grid-template-columns:1fr 110px 24px}
+    details.skill summary b{font-family:var(--g14);font-weight:400;font-size:15px}
+    details.skill summary .cat{display:none}
+    details.row .body{padding-left:0}
+    .m-top{grid-template-columns:1fr;padding-right:0}
+    .m-cart{max-width:200px}
+    .papers li{grid-template-columns:1fr}
+    .papers a{grid-row:auto;grid-column:1;justify-self:start}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="me" href="#home"><img src="../img/pixel-avatar.png" alt=""><span><b>문예린</b><small>Unity 개발자</small></span></a>
+    <nav class="nav" aria-label="섹션">
+      <a href="#home">처음</a>
+      <a href="#carts">게임칩</a>
+      <a href="#log">기록</a>
+      <a href="#guide">공략집</a>
+      <a href="#research">연구</a>
+      <a href="#skills">스킬</a>
+    </nav>
+    <a class="mail-btn" href="mailto:fls1211@naver.com">메일 보내기</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- 처음 -->
+  <section class="panel" id="home" aria-labelledby="h-home">
+    <div class="hero">
+      <div>
+        <p class="lead">게임칩 보관함</p>
+        <h1 id="h-home">문예린</h1>
+        <p class="en">MOON YERIN</p>
+        <p class="intro">실무에서 Unity로 디지털트윈 플랫폼을 만들었고, 지금은 게임을 만듭니다. 출시작과 진행작을 게임칩으로 꽂아 두었습니다.</p>
+        <div class="cta">
+          <a class="btn-a" href="#carts"><i>A</i>게임칩 보기</a>
+          <a class="btn-s" href="mailto:fls1211@naver.com">메일 보내기</a>
+          <a class="btn-s" href="https://github.com/dPfls1211" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn-s" href="https://pleasefixthebug.tistory.com" target="_blank" rel="noopener">블로그</a>
+        </div>
+        <dl class="facts">
+          <div><dt>경력</dt><dd>그렉터 1년 5개월</dd></div>
+          <div><dt>출시</dt><dd>RUNA, 구글 플레이</dd></div>
+          <div><dt>연구</dt><dd>논문 4편, 주저자 3</dd></div>
+        </dl>
+      </div>
+
+      <div class="console" aria-hidden="true">
+        <div class="console-cart"><div class="lbl"></div></div>
+        <div class="console-body">
+          <div class="bezel">
+            <span class="led" id="led"></span>
+            <div class="screen" id="screen">
+              <div class="boot" id="boot">MOON YERIN</div>
+              <div class="screen-face" id="face"><img src="../img/pixel-avatar.png" alt=""><span>PLAYER 1  Unity 개발자</span></div>
+            </div>
+            <small>PIXEL PORTFOLIO</small>
+          </div>
+          <div class="pad">
+            <span class="dpad"></span>
+            <span class="ab"><a href="#guide" tabindex="-1">B</a><a href="#carts" tabindex="-1">A</a></span>
+          </div>
+          <div class="sys"><a href="#skills" tabindex="-1">SELECT</a><a href="#carts" tabindex="-1">START</a></div>
+          <span class="grille"></span>
+        </div>
+      </div>
+    </div>
+    <div class="pf"><span>플랫폼 실무부터 게임까지</span><span>STAGE 1 / 6</span></div>
+  </section>
+
+  <div class="link" aria-hidden="true"><span class="slot"></span><span class="pins"></span></div>
+
+  <!-- 게임칩 -->
+  <section class="panel" id="carts" aria-labelledby="h-carts">
+    <div class="ph">
+      <div><span class="no">슬롯 1</span><h2 id="h-carts">게임칩</h2></div>
+      <p>칩을 누르면 설명서가 열립니다. 무엇이 문제였고, 무엇을 했고, 어떻게 끝났는지 적어 두었습니다.</p>
+    </div>
+    <div class="tools">
+      <div class="chips" role="group" aria-label="분류">
+        <button type="button" data-f="all" aria-pressed="true">전체</button>
+        <button type="button" data-f="game" aria-pressed="false">게임</button>
+        <button type="button" data-f="work" aria-pressed="false">실무</button>
+      </div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="게임이나 기술 이름으로 찾기" aria-label="게임칩 찾기"></label>
+    </div>
+    <ul class="shelf" id="shelf"></ul>
+    <div class="pf"><span id="cart-count">게임칩 8개</span><span>STAGE 2 / 6</span></div>
+  </section>
+
+  <div class="link" aria-hidden="true"><span class="slot"></span><span class="pins"></span></div>
+
+  <!-- 기록 -->
+  <section class="panel" id="log" aria-labelledby="h-log">
+    <div class="ph">
+      <div><span class="no">슬롯 2</span><h2 id="h-log">플레이 기록</h2></div>
+      <p>최근 기록부터 거꾸로 적었습니다.</p>
+    </div>
+    <ul class="log" id="log-list"></ul>
+    <div class="pf"><span>2018년부터 지금까지</span><span>STAGE 3 / 6</span></div>
+  </section>
+
+  <div class="link" aria-hidden="true"><span class="slot"></span><span class="pins"></span></div>
+
+  <!-- 공략집 -->
+  <section class="panel" id="guide" aria-labelledby="h-guide">
+    <div class="ph">
+      <div><span class="no">슬롯 3</span><h2 id="h-guide">공략집</h2></div>
+      <p>팀에서 이런 상황이 생겼을 때 제가 실제로 했던 일입니다. 누르면 자세한 내용이 펼쳐집니다.</p>
+    </div>
+    <div class="tips" id="tips"></div>
+    <div class="pf"><span>실제 있었던 일만 적었습니다</span><span>STAGE 4 / 6</span></div>
+  </section>
+
+  <div class="link" aria-hidden="true"><span class="slot"></span><span class="pins"></span></div>
+
+  <!-- 연구 -->
+  <section class="panel" id="research" aria-labelledby="h-research">
+    <div class="ph">
+      <div><span class="no">슬롯 4</span><h2 id="h-research">연구와 수상</h2></div>
+      <p>가상현실 전공 시절 발표한 논문입니다. 모두 DBpia에서 원문 정보를 볼 수 있습니다.</p>
+    </div>
+    <ol class="papers">
+      <li><span class="t">사용자의 걷기, 뛰기, 절름걸이 움직임을 몰입감있게 표현하기 위한 VR 인터페이스</span><span class="m"><span class="star">주저자, 우수논문상</span> 한국컴퓨터정보학회 하계학술대회 2022</span><a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11140487" target="_blank" rel="noopener">DBpia에서 보기</a></li>
+      <li><span class="t">AR환경에서 특징 포인트를 효율적으로 매칭하기 위한 실린더 기반의 각도 보간</span><span class="m">주저자, 한국컴퓨터정보학회 동계학술대회 2022. ICP 계산량을 기존의 2.5%로 줄임</span><a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11037804" target="_blank" rel="noopener">DBpia에서 보기</a></li>
+      <li><span class="t">AR에서 객체의 증강 위치를 효율적으로 보간하기 위한 새로운 ICP 매칭</span><span class="m">주저자, 한국컴퓨터정보학회 하계학술대회 2022. 처리 시간 8초에서 2초로 단축</span><a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11140491" target="_blank" rel="noopener">DBpia에서 보기</a></li>
+      <li><span class="t">가상환경에서 무게감을 효율적으로 사용자에게 전달하는 도르래 방식의 VR 인터페이스</span><span class="m">제2저자, 한국컴퓨터정보학회 동계학술대회 2023. HoloLens 2 손 추적과 Arduino 무게 제어 연동</span><a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11213510" target="_blank" rel="noopener">DBpia에서 보기</a></li>
+    </ol>
+    <div class="two">
+      <div>
+        <h3>수상</h3>
+        <ul class="plain">
+          <li><span>한국컴퓨터정보학회 논문 우수상</span><time>2022.07</time></li>
+          <li><span>제6회 용인시 대학연합 창업아이디어 경진대회 우수상</span><time>2020.10</time></li>
+          <li><span>KTcs 유니벤처 경진대회 장려상</span><time>2020.09</time></li>
+          <li><span>강남대학교 창업아이디어 경진대회 대상</span><time>2020.06</time></li>
+          <li><span>4차 산업혁명 3D프린팅 아이디어톤 한국정보화진흥원 원장상</span><time>2019.12</time></li>
+        </ul>
+      </div>
+      <div>
+        <h3>학교와 자격</h3>
+        <ul class="plain">
+          <li><span>강남대학교 소프트웨어응용학부 졸업, 주전공 가상현실, 학점 4.12/4.5</span><time>2022.08</time></li>
+          <li><span>가상현실 학술 동아리 CAVE 회장, 교내 VR 전시회 개최</span><time>2019–2021</time></li>
+          <li><span>교내 멘토링 멘토 5회 (Python, Android, Java, C언어, 공학수학)</span><time>2019–2021</time></li>
+          <li><span>정보처리기사</span><time>2022.06</time></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pf"><span>논문 4편, 수상 5회</span><span>STAGE 5 / 6</span></div>
+  </section>
+
+  <div class="link" aria-hidden="true"><span class="slot"></span><span class="pins"></span></div>
+
+  <!-- 스킬 -->
+  <section class="panel" id="skills" aria-labelledby="h-skills">
+    <div class="ph">
+      <div><span class="no">슬롯 5</span><h2 id="h-skills">스킬</h2></div>
+      <p>숙련도는 스스로 매긴 값입니다. 누르면 어느 칩에서 썼는지 볼 수 있습니다.</p>
+    </div>
+    <div class="skills-head" aria-hidden="true"><span>스킬</span><span>분류</span><span>숙련도와 사용처</span><span></span></div>
+    <div id="skill-list"></div>
+    <p class="others">그 밖에 써 본 도구: Oculus, PCL, Slack</p>
+    <div class="pf"><span>눌러서 자세히</span><span>STAGE 6 / 6</span></div>
+  </section>
+
+  <div class="link" aria-hidden="true"><span class="slot"></span><span class="pins"></span></div>
+
+  <section class="panel ending" aria-labelledby="h-end">
+    <p class="q" id="h-end">CONTINUE?</p>
+    <p>같이 만들 게임이 있다면 언제든 연락 기다리겠습니다.</p>
+    <div class="cta">
+      <a class="btn-a" href="mailto:fls1211@naver.com"><i>A</i>메일 보내기</a>
+      <a class="btn-s" href="https://github.com/dPfls1211" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn-s" href="https://pleasefixthebug.tistory.com" target="_blank" rel="noopener">블로그</a>
+    </div>
+  </section>
+</main>
+
+<div class="credit"><span>문예린, fls1211@naver.com</span><a href="../">이전 포트폴리오 보기</a></div>
+
+<dialog class="manual" id="manual" aria-labelledby="m-title">
+  <button class="m-close" id="m-close" aria-label="설명서 닫기"></button>
+  <div class="m-scroll" id="m-body"></div>
+</dialog>
+
+<script>
+// ---------- 게임칩 데이터 (기존 포트폴리오 내용 그대로) ----------
+const IMG="../img/";
+const CARTS=[
+  { id:"anchidang", kind:"game", title:"안치당 전시관", genre:"2D 호러", c:"#2c2b31",
+    when:"2026.05 – 2026.10", status:"Steam 출시 예정", team:"1인 개발",
+    line:"구조와 규칙을 먼저 설계하고 AI에 구현을 맡겨 혼자 완성한 쯔꾸르풍 호러",
+    tech:["Unity 6","URP 2D","Claude Code"],
+    meta:"Unity 6 · URP 2D · 1인 개발 — 기획·아키텍처·규칙 설계·레벨·검수는 본인, 코드·데이터 구현은 Claude Code · 엔딩 7종 · 4개 언어 · Steam 무료 출시 예정",
+    problem:["시간·보고·추격·단서·엔딩이 서로 얽힌 시스템을 1인으로 끝까지 깨지지 않게 끌고 가야 함","AI에 구현을 맡기면 빠르지만, 없는 API를 지어내 컴파일 에러를 내는 등 추측성 코드 사고가 실제로 발생","결정이 대화 속에만 남으면 AI가 매번 다르게 해석해 구조가 흔들림"],
+    action:["설계 선행: 코드 첫 커밋 전에 시놉시스·엔딩 구조·시간 비율(1:5)을 종이 프로토타입으로 검증하고 기획 사인오프","AI가 지켜야 할 경계를 먼저 설계 — Core ← Gameplay ← UI 단방향 레이어, Boot 컴포지션 루트, 이벤트·코루틴·세이브 규칙을 '변경 금지'로 문서화","디자인 필라 3개와 핵심 경험 문장을 판단 기준으로 확정, 시스템 룰(엔딩 우선순위·로드 시 위협 리셋·저장 제한 등 R0~R8)을 직접 결정해 기록","AI 운영 매뉴얼 작성 — 확인할 것 / 가정하고 진행할 것 / 반드시 승인받을 것의 3단계 에스컬레이션, 산출물별 체크 가능한 완료 기준","실제 사고 6건과 코드상 함정 11건을 방지 규칙으로 정리(예: 읽지 않은 API 호출 금지, 문자열 ID는 원본에서 복사)","작업 사이클 설계 — 요구·결정(본인) → PLAN·코드(AI) → 에디터 배선·플레이 검증(본인) → 씬 정적 점검(AI), 반복 작업은 전용 스킬 4종(계획서·씬 배선 점검·i18n·아트 프롬프트)으로 표준화","이 위에서 구현된 시스템: 6상태 시간 머신, BFS 씬 횡단 추격 AI, 단서 36개 데이터 주도 잠금 사슬, JSON+SHA256 세이브, 4개 언어 246키"],
+    result:["씬 13개·단서 36개·엔딩 7종, 60~90분 분량을 1인으로 완성 — Steam 무료 출시 예정","설계 문서 49종(계획서 7·레벨 설계 버전 관리 V3.6→V3.9 포함)과 280커밋으로 모든 결정의 근거를 추적 가능","AI를 '대신 짜주는 도구'가 아니라 규칙과 검증 루프 안에서 일하는 팀원으로 운용하는 방식을 정립"],
+    shots:["anchidang-1.jpg?v=2"] },
+  { id:"runa", kind:"game", title:"RUNA", genre:"2D 방탈출", c:"#c3bfb5", light:true,
+    when:"2023.02 – 2023.03", status:"구글 플레이 서비스 중", team:"3인 팀",
+    line:"단서를 모아 암호를 푸는 방탈출. 3년 뒤 혼자 Unity 6로 옮겨 다시 출시",
+    tech:["Unity","C#","AdMob"],
+    link:"https://play.google.com/store/apps/details?id=com.companyname.RUNA", linkLabel:"구글 플레이에서 받기",
+    meta:"Unity · 3인 팀 · 퍼즐·인벤토리 담당 · 구글 플레이 출시(2023) · 2026 단독 유지보수 후 재배포 (v5.0.0 라이브)",
+    problem:["스토리 진행과 퍼즐 해결이 자연스럽게 맞물리는 구조가 필요","기획부터 스토어 심사·배포까지 팀 자체적으로 완주해야 함","출시 3년 뒤 스토어 타깃 API 정책 변경으로 게시 중단 — 최신 환경으로 재배포 필요"],
+    action:["캐릭터 대사창, 암호 퍼즐, 카드 배열 퍼즐 구현","인벤토리 관리 — 수집한 단서가 퍼즐의 열쇠가 되는 연결","2026.08 Unity 2020.3 → Unity 6 마이그레이션, Android targetSdk 36 대응 (단독)","지원 종료된 AdMob SDK 교체(플러그인 7.4→11.4, play-services-ads 25.4), 광고 미표시 시 4초 폴백 처리","대사 스킵·클릭 진행, 카메라 페이드 개선, 엔딩→메인 복구, 카드 교체 버그 수정"],
+    result:["구글 플레이 스토어 출시 — 기획부터 심사·배포까지 완주","3년 된 프로젝트를 최신 빌드 환경·스토어 정책에 맞춰 재배포, 현재 서비스 중","퍼즐 해결이 스토리 분기를 트리거하는 구조로 완성"],
+    shots:["runa-1.jpg"] },
+  { id:"penguin", kind:"game", title:"펭귄어드벤처", genre:"뱀서라이크", c:"#6f9cc4",
+    when:"2024.11 · 72시간", status:"웹에서 플레이", team:"3인 팀",
+    line:"레드브릭 게임 잼 72시간 안에 끝까지 만든 2D 뱀서라이크",
+    tech:["Unity","Firebase"],
+    link:"https://penguin-build.vercel.app/", linkLabel:"웹에서 바로 플레이",
+    meta:"Unity · 3인 팀 · 게임 시스템 담당 · 웹에서 바로 플레이 가능",
+    problem:["72시간 안에 처음부터 끝까지 플레이 가능한 게임을 완성해야 함"],
+    action:["라운드·몬스터·궁극기 등 게임 시스템 구축","플레이어 이동·카메라 연동, 스킬 애니메이션·충돌 효과","게임 오버 결과를 Firebase 실시간 랭크 시스템으로 연동","라운드·몬스터 수치를 설정값으로 분리해 코드 수정 없이 밸런싱"],
+    result:["기한 내 완주 가능한 빌드로 게임 잼 출품"],
+    shots:["penguin-1.png","penguin-2.png"] },
+  { id:"cat", kind:"game", title:"고양이 힐링 게임", genre:"캐주얼", c:"#cf9aa3",
+    when:"2025.07 –", status:"프로토타입", team:"2인 개발",
+    line:"고양이를 키우며 미니게임으로 성장시키는 힐링 게임",
+    tech:["Unity","C#"],
+    meta:"Unity · 미니게임·성장 시스템 담당 · 프로토타입",
+    problem:["미니게임-보상-능력치가 순환하는 코어 루프 설계가 필요"],
+    action:["아케이드형 미니게임 2종(쥐 잡기, 먹이 수집) 개발","고양이 능력치와 미니게임 연동 구조 구현","게임 종료 후 보상 지급 로직 구현","미니게임을 독립 모듈로 구성해 추가 시 루프 수정이 없도록 구조화"],
+    result:["코어 루프가 동작하는 프로토타입 완성"],
+    shots:["cat-1.png","cat-2.png"] },
+  { id:"torymap", kind:"work", title:"TORYMAP", genre:"디지털트윈", c:"#4f7f7c",
+    when:"2023.06 – 2023.09", status:"엑스포 전시", team:"그렉터 4인 팀",
+    line:"도시 인프라를 3D 지도에서 관리하는 플랫폼. 특수 셰이더와 메인페이지 담당",
+    tech:["Unity","셰이더"],
+    meta:"Unity · 4인 팀 · 클라이언트 개발 담당",
+    problem:["지자체 인프라 정보가 문서와 개별 시스템에 흩어져 공간 맥락 없이 관리됨","월드 스마트시티 엑스포 전시라는 고정 데드라인"],
+    action:["메인페이지 설계·구현 — 도시 전체에서 개별 인프라로 좁혀가는 탐색 흐름","랜드마크별 특수 셰이더(홀로그램, 물, 거울 반사) 제작 및 인프라 콘텐츠 관리 기능 개발","전시 당일 키오스크 연결 장애를 동료와 분담해 현장에서 해결"],
+    result:["2023 월드 스마트시티 엑스포 전시 성공, 클라이언트 긍정 피드백","타 지자체 키오스크 도입 제안으로 확장"],
+    shots:["torymap-1.png","torymap-2.png"] },
+  { id:"aliot", kind:"work", title:"Aliot-DT", genre:"3D 대시보드", c:"#626a8c",
+    when:"2023.09 – 2024.01", status:"데모 완성", team:"그렉터",
+    line:"IoT 장치를 실제 공간 위치에서 확인하는 웹 3D 대시보드",
+    tech:["React","Babylon.js"],
+    meta:"React · 클라이언트 개발 담당",
+    problem:["기존 대시보드는 장치를 그리드에 나열만 해 공간 정보가 없음"],
+    action:["메인페이지 · 3D-builder · 시설물 상세보기 페이지 설계·구현","그리드 나열을 실제 공간 배치 기반 확인 방식으로 개선","Unity의 3D 개념을 웹 3D로 옮기며 React를 실무 수준으로 학습"],
+    result:["장치의 공간 위치 확인이 가능한 데모 버전 완성"],
+    shots:["aliot-1.png","aliot-2.png"] },
+  { id:"sim", kind:"work", title:"Simulation TEST", genre:"시뮬레이션", c:"#7f7d55",
+    when:"2024.02 – 2024.08", status:"원인 규명", team:"그렉터",
+    line:"로봇청소기 통신과 지하차도 수위 시나리오 검증. 3D 깨짐 원인을 실험으로 찾음",
+    tech:["React","Babylon.js"],
+    meta:"React · Babylon.js · 테스트 설계·수행 담당",
+    problem:["실물 없이 장치·재난 시나리오를 검증해야 함","3D 객체가 특정 조건에서 깨지는 원인 불명 문제 발생"],
+    action:["로봇청소기 통신·수위 시뮬레이션 테스트 설계·수행","의심 변수를 하나씩 통제한 실험으로 좌표 기준점 차이가 원인임을 특정","좌표 설정 기준 개선안을 정리해 팀에 제시"],
+    result:["원인 규명·수정, 개선안 반영으로 동일 문제 재발 방지","Aliot-DT 애니메이션 구현의 기술 기반 마련"],
+    shots:["sim-robot.gif","sim-water.gif"] },
+  { id:"dx", kind:"work", title:"DX-STUDIO", genre:"사내 CMS", c:"#7a5b8f",
+    when:"2024.02 – 2024.08", status:"사내 도입", team:"그렉터",
+    line:"대시보드를 사내에서 직접 구성하는 CMS. 콘텐츠 뷰어와 저장 구조 담당",
+    tech:["Vue"],
+    meta:"Vue · Contents Viewer, 데이터 저장 구조 담당",
+    problem:["대시보드를 만들 때마다 개발자가 새로 구축해야 하는 반복 비용"],
+    action:["Contents Viewer 페이지 구현","콘텐츠 저장·복원 스키마 등 데이터 저장 구조 설계"],
+    result:["사내 실사용 도구로 도입","정부 프로젝트 수행, 관련 특허 출원 진행"],
+    shots:["dx-1.png","dx-2.png"] }
+];
+const byId=id=>CARTS.find(c=>c.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const refBtn=id=>{const c=byId(id);return `<button type="button" class="ref" data-open="${id}"><img src="thumb/${id}.jpg" alt="">${esc(c.title)}</button>`;};
+
+// ---------- 선반 ----------
+const shelf=document.getElementById("shelf");
+let filter="all";
+function renderShelf(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const list=CARTS.filter(c=>(filter==="all"||c.kind===filter)&&
+    (!q||[c.title,c.genre,c.line,...c.tech].join(" ").toLowerCase().includes(q)));
+  shelf.innerHTML=list.map(c=>{
+    const n=String(CARTS.indexOf(c)+1).padStart(2,"0");
+    return `<li>
+      <div class="stand"><button type="button" class="cart${c.light?" light":""}" style="--c:${c.c}" data-open="${c.id}" aria-label="${esc(c.title)} 설명서 열기">
+        <span class="no">No.${n}</span>
+        <span class="label"><img src="thumb/${c.id}.jpg" alt="" loading="lazy"><b>${esc(c.title)}</b><small>${esc(c.genre)}</small></span>
+      </button></div>
+      <div class="cart-info"><span class="when">${esc(c.when)}</span><p>${esc(c.line)}</p>
+        <div class="badges"><span class="live">${esc(c.status)}</span><span>${esc(c.team)}</span>${c.tech.map(t=>`<span>${esc(t)}</span>`).join("")}</div></div>
+    </li>`;}).join("") || `<li class="empty">찾는 게임칩이 없습니다. 다른 이름으로 찾거나 분류를 전체로 바꾸면 다시 보입니다.</li>`;
+  document.getElementById("cart-count").textContent=`게임칩 ${list.length}개`;
+}
+document.querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll(".chips button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  renderShelf();
+}));
+document.getElementById("q").addEventListener("input",renderShelf);
+renderShelf();
+
+// ---------- 설명서(상세 창) ----------
+const manual=document.getElementById("manual");
+function openManual(id,fromCart){
+  const c=byId(id); if(!c) return;
+  const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  document.getElementById("m-body").innerHTML=`
+    <div class="m-top">
+      <div class="m-cart" style="--c:${c.c}"><img src="thumb/${c.id}.jpg" alt=""></div>
+      <div>
+        <div class="badges"><span class="live">${esc(c.status)}</span><span>${esc(c.team)}</span></div>
+        <h3 id="m-title">${esc(c.title)}</h3>
+        <p class="meta">${esc(c.when)}<br>${esc(c.meta)}</p>
+        ${c.link?`<a class="go" href="${c.link}" target="_blank" rel="noopener">${esc(c.linkLabel)}</a>`:""}
+      </div>
+    </div>
+    <div class="m-sec"><h4>해결할 문제</h4>${ul(c.problem)}<h4>한 일</h4>${ul(c.action)}<h4>결과</h4>${ul(c.result)}</div>
+    <div class="m-shots">${c.shots.map(s=>`<img src="${IMG+s}" alt="${esc(c.title)} 화면" loading="lazy">`).join("")}</div>`;
+  const show=()=>{ if(manual.open) manual.close(); manual.showModal(); document.getElementById("m-body").scrollTop=0; };
+  // 칩을 누르면 슬롯에 꽂히듯 살짝 내려간 뒤 설명서가 열림
+  if(fromCart && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    fromCart.classList.add("inserting");
+    setTimeout(()=>{fromCart.classList.remove("inserting");show();},170);
+  } else show();
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-open]"); if(!t) return;
+  openManual(t.dataset.open,t.classList.contains("cart")?t:null);
+});
+document.getElementById("m-close").addEventListener("click",()=>manual.close());
+manual.addEventListener("click",e=>{ if(e.target===manual) manual.close(); });
+
+// ---------- 플레이 기록 ----------
+const LOG=[
+  {when:"2026.10",kind:"개인 프로젝트",title:"1인 2D 호러 「안치당 전시관」을 완성했습니다.",body:"씬 13개, 엔딩 7종, 4개 언어를 갖춘 60~90분 분량입니다. Steam 무료 출시를 준비하고 있습니다.",refs:["anchidang"]},
+  {when:"2026.08",kind:"유지보수",title:"RUNA를 Unity 6로 옮겨 다시 출시했습니다.",body:"스토어 정책 변경으로 내려갔던 게임을 혼자 마이그레이션해 v5.0.0으로 재배포했습니다. 지금 구글 플레이에서 받을 수 있습니다.",refs:["runa"]},
+  {when:"2025.07",kind:"2인 프로젝트",title:"고양이 힐링 게임 프로토타입을 만들고 있습니다.",body:"미니게임 결과가 보상과 고양이 능력치로 돌아오는 코어 루프를 먼저 완성했습니다.",refs:["cat"]},
+  {when:"2024.11",kind:"게임 잼",title:"72시간 게임 잼에 펭귄어드벤처를 출품했습니다.",body:"레드브릭 온라인 게임 잼에서 3인 팀으로 2D 뱀서라이크를 만들었습니다. 지금도 웹에서 바로 플레이할 수 있습니다.",refs:["penguin"]},
+  {when:"2023.05 – 2024.09",kind:"경력",title:"그렉터 기업부설연구소 1팀 연구원",body:"스마트시티 인프라를 3D로 관리하는 디지털트윈 플랫폼의 클라이언트를 맡았습니다. 개발 2명, 디자인 1명, 기획 1명의 팀이었습니다.",refs:["torymap","aliot","sim","dx"]},
+  {when:"2023.02 – 2023.03",kind:"팀 프로젝트",title:"첫 출시작 RUNA를 구글 플레이에 올렸습니다.",body:"3인 팀으로 기획부터 스토어 심사와 배포까지 끝까지 해냈습니다.",refs:["runa"]},
+  {when:"2018.03 – 2022.08",kind:"학교",title:"강남대학교에서 가상현실을 전공했습니다.",body:"VR·AR 논문 네 편을 발표했고, 가상현실 학술 동아리 CAVE 회장으로 교내 VR 전시회를 열었습니다.",refs:[]}
+];
+document.getElementById("log-list").innerHTML=LOG.map(l=>`<li>
+  <div class="who"><img src="../img/pixel-avatar.png" alt=""><div><b>문예린</b><time>${esc(l.when)}</time></div><span class="kind">${esc(l.kind)}</span></div>
+  <h3>${esc(l.title)}</h3><p>${esc(l.body)}</p>
+  ${l.refs.length?`<div class="refs">${l.refs.map(refBtn).join("")}</div>`:`<div class="refs"><a class="ref" href="#research" style="text-decoration:none;padding-left:14px">논문과 수상 보기</a></div>`}
+</li>`).join("");
+
+// ---------- 공략집 ----------
+const TIPS=[
+  {t:"원인을 모르는 버그가 생겼을 때",k:"변수 통제, 재현 조건, 개선안",b:"그렉터 시뮬레이션 테스트에서 3D 객체가 특정 조건에서만 깨졌습니다. 의심 변수를 하나씩 통제하며 재현되는 경계를 좁혀 좌표 기준점 차이가 원인임을 찾았고, 좌표 설정 기준을 정리해 팀에 제안했습니다.",r:"sim"},
+  {t:"마감 당일 현장에서 장애가 났을 때",k:"이슈 분담, 현장 수정",b:"2023 월드 스마트시티 엑스포 전시 당일 키오스크 연결 장애가 났습니다. 혼자 붙잡지 않고 동료 개발자와 에러 상황을 바로 공유해 고칠 부분을 나눠 처리했고, 전시를 정상 진행했습니다.",r:"torymap"},
+  {t:"오래된 게임을 다시 살려야 할 때",k:"엔진 마이그레이션, 스토어 정책",b:"RUNA는 출시 3년 뒤 스토어 정책 변경으로 게시가 중단됐습니다. Unity 2020.3 프로젝트를 Unity 6로 옮기고 Android targetSdk 36에 맞췄으며, 지원이 끝난 광고 SDK를 교체해 v5.0.0으로 다시 배포했습니다.",r:"runa"},
+  {t:"AI에게 구현을 맡길 때",k:"설계 먼저, 규칙 문서, 검증 루프",b:"안치당 전시관에서는 코드보다 레이어 구조와 바꾸면 안 되는 규칙을 먼저 정했습니다. AI가 스스로 확인할 일, 가정하고 진행할 일, 승인받을 일을 나누고, 사고가 날 때마다 방지 규칙을 더해 17건을 쌓았습니다.",r:"anchidang"},
+  {t:"기획과 개발 사이에서 구조가 자꾸 뒤집힐 때",k:"내부 설계 공유, 기획 협업",b:"전담 기획자가 있는 팀이었지만, 데이터가 어떻게 저장되고 흐르는지를 개발자로서 먼저 설명하고 기획에 반영했습니다. 뒤늦게 구조를 뒤집는 일이 줄었습니다.",r:"dx"},
+  {t:"짧은 기한 안에 끝까지 만들어야 할 때",k:"범위 정리, 설정값 분리",b:"72시간 게임 잼에서 기능 목록부터 정리하고, 라운드와 몬스터 수치를 설정값으로 분리했습니다. 코드를 고치지 않고 마감 직전까지 밸런스를 조정해 플레이 가능한 빌드로 출품했습니다.",r:"penguin"}
+];
+const tipsEl=document.getElementById("tips");
+// 두 열: 왼쪽 1·3·5, 오른쪽 2·4·6
+const col=k=>`<div>${TIPS.map((x,i)=>i%2===k?`<details class="row"><summary><span class="n">${String(i+1).padStart(2,"0")}</span><span><b>${esc(x.t)}</b><small>${esc(x.k)}</small></span><span class="pm" aria-hidden="true">+</span></summary><div class="body"><p>${esc(x.b)}</p>${refBtn(x.r)}</div></details>`:"").join("")}</div>`;
+tipsEl.innerHTML=col(0)+col(1);
+
+// ---------- 스킬 (기존 STATUS 데이터) ----------
+const SKILLS=[
+  {n:"Unity",cat:"게임 엔진",lv:"중급",pct:70,used:[["torymap","메인페이지·인프라 콘텐츠 관리, 홀로그램·물·거울 반사 셰이더"],["anchidang","Unity 6 · URP 2D, 1인 개발"],["runa","퍼즐·인벤토리 구현, 2026 Unity 6 마이그레이션·재배포"],["penguin","라운드·몬스터·스킬 등 게임 시스템"],["cat","미니게임 2종·능력치 연동"],["#research","VR·AR 논문 4편: 보행·도르래 VR 인터페이스, AR 특징점 매칭"]]},
+  {n:"C#",cat:"언어",used:[["torymap","Unity 클라이언트·셰이더 연동"],["anchidang","시간 상태 머신·BFS 추격 AI·세이브 시스템"],["runa","대사창·퍼즐·인벤토리"],["penguin","게임 시스템·스킬"],["cat","미니게임·보상 로직"]]},
+  {n:"JavaScript",cat:"웹",lv:"중급",pct:70,used:[["aliot","IoT 대시보드 CMS (React)"],["sim","웹 3D 시뮬레이션 (React · Babylon.js)"],["dx","사내 대시보드 CMS (Vue)"]]},
+  {n:"Babylon.js",cat:"웹 3D",lv:"중급",pct:80,used:[["sim","실시간 데이터를 3D 모델로 렌더링, 좌표 기준점 문제 실험으로 규명"]]},
+  {n:"React",cat:"웹",used:[["aliot","메인페이지·3D-builder·3D 시설물 상세보기"],["sim","로봇청소기 통신·지하차도 수위 시뮬레이션"]]},
+  {n:"Vue",cat:"웹",used:[["dx","Contents Viewer 구현, 데이터 저장 구조 설계"]]},
+  {n:"Firebase",cat:"데이터",lv:"중급",pct:50,used:[["penguin","게임 오버 결과를 실시간 랭킹으로 연동"],["#research","AR ICP 매칭 논문: PointCloud 위치·회전 좌표 저장과 실시간 비교"]]},
+  {n:"C++",cat:"언어",used:[["#research","AR 논문 2편: 실린더 기반 각도 보간, 새로운 ICP 매칭 (ARFoundation)"]]},
+  {n:"Python",cat:"언어",used:[["#research","AR ICP 매칭 논문: 점 구름 매칭 실험"],["#research","VR 보행 인터페이스 논문: 자이로 센서 데이터를 차트로 시각화해 움직임 패턴 설정"]]},
+  {n:"HoloLens",cat:"XR",used:[["#research","도르래 방식 VR 인터페이스 논문: HoloLens 2 손 추적(MRTK)과 Arduino 무게 제어 연동"]]},
+  {n:"ARFoundation",cat:"XR",used:[["#research","AR 논문 2편: 평면 생성 없이 특징점만으로 증강, ICP 계산량 감소"]]},
+  {n:"Git",cat:"협업",used:[["anchidang","코드·씬·에셋 3분할 커밋 규칙으로 280커밋 이상 운영"]]},
+  {n:"Figma",cat:"협업",lv:"기타",pct:60,used:[]},
+  {n:"MySQL",cat:"데이터",lv:"초급",pct:20,used:[]},
+  {n:"Unreal",cat:"게임 엔진",pct:20,note:"학부 수업에서 학습했고, 프로젝트 제작 경험은 아직 없습니다.",used:[]}
+];
+const gauge=s=>s.pct==null?`<span class="gauge-txt">사용처 ${new Set(s.used.map(u=>u[0]+u[1])).size}곳</span>`:
+  `<span><span class="gauge" role="img" aria-label="숙련도 ${s.pct}%">${Array.from({length:10},(_,i)=>`<i class="${i<s.pct/10?"f":""}"></i>`).join("")}</span><span class="gauge-txt">${s.lv?s.lv+" ":""}${s.pct}%</span></span>`;
+document.getElementById("skill-list").innerHTML=SKILLS.map(s=>`<details class="row skill"><summary>
+    <b>${esc(s.n)}</b><span class="cat">${esc(s.cat)}</span>${gauge(s)}<span class="pm" aria-hidden="true">+</span></summary>
+    <div class="body">${s.note?`<p>${esc(s.note)}</p>`:""}
+    ${s.used.length?`<ul class="used">${s.used.map(([id,d])=>{
+      if(id.startsWith("#")) return `<li><span>${esc(d)}</span><a href="${id}">연구 보기</a></li>`;
+      return `<li><span>${esc(byId(id).title)}<small>${esc(d)}</small></span><button type="button" data-open="${id}">설명서</button></li>`;}).join("")}</ul>`
+      :(s.note?"":`<p>아직 포트폴리오에 올린 프로젝트에서는 쓰지 않았습니다.</p>`)}</div></details>`).join("");
+
+// ---------- 상단 메뉴: 지금 보는 섹션 표시 ----------
+const links=[...document.querySelectorAll(".nav a")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting) links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id));
+}),{rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("section.panel[id]").forEach(s=>io.observe(s));
+
+// ---------- 히어로 게임기 부팅: 페이지 로드 때 한 번 ----------
+(function boot(){
+  const screen=document.getElementById("screen"),logo=document.getElementById("boot"),face=document.getElementById("face"),led=document.getElementById("led");
+  const done=()=>{screen.classList.add("lit");led.classList.add("on");logo.style.top="6%";logo.style.fontSize="12px";face.style.opacity=1;face.style.paddingTop="26px";};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){done();return;}
+  setTimeout(()=>{led.classList.add("on");screen.classList.add("lit");},250);
+  setTimeout(()=>logo.animate([{top:"-18%"},{top:"40%"}],{duration:1300,easing:"linear",fill:"forwards"}),450);
+  setTimeout(()=>{
+    logo.animate([{top:"40%",fontSize:"24px"},{top:"6%",fontSize:"12px"}],{duration:420,easing:"ease-in-out",fill:"forwards"});
+    face.animate([{opacity:0,paddingTop:"26px"},{opacity:1,paddingTop:"26px"}],{duration:420,delay:200,fill:"forwards"});
+  },2200);
+})();
+</script>
+</body>
+</html>
